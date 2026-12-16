@@ -4,6 +4,7 @@ import br.com.sistema.notas.dto.NotaFiscalDTO;
 import br.com.sistema.notas.model.NotaFiscal;
 import br.com.sistema.notas.service.NotaFiscalService;
 import jakarta.validation.Valid;
+import org.apache.coyote.Response;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -35,6 +36,13 @@ public class NotaFiscalController {
     @GetMapping("/{numero}")
     public ResponseEntity<NotaFiscal> buscarPorNumero(@PathVariable Long numero) {
         NotaFiscal nota = notaFiscalService.buscarPorNumero(numero);
+        return ResponseEntity.ok(nota);
+    }
+
+    // Cancelar Nota Fiscal
+    @PatchMapping("/{numero}/cancelamento")
+    public ResponseEntity<NotaFiscal> cancelar(@PathVariable Long numero) {
+        NotaFiscal nota = notaFiscalService.cancelar(numero);
         return ResponseEntity.ok(nota);
     }
 

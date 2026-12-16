@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -25,6 +26,13 @@ public class NotaFiscal {
     @ManyToOne(optional = false)
     @JoinColumn(name = "cliente_id") // <-- Define o nome da FK na tabela nota_fiscal
     private Cliente cliente;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private StatusNota status = StatusNota.EMITIDA;
+
+    @Column(nullable = true)
+    private LocalDateTime dataCancelamento;
 
     // Uma nota tem vários itens
     @OneToMany(mappedBy = "notaFiscal", cascade = CascadeType.ALL)
@@ -75,5 +83,21 @@ public class NotaFiscal {
 
     public List<ItemNotaFiscal> getItens() {
         return itens;
+    }
+
+    public StatusNota getStatus() {
+        return status;
+    }
+
+    public void setStatus(StatusNota status) {
+        this.status = status;
+    }
+
+    public LocalDateTime getDataCancelamento() {
+        return dataCancelamento;
+    }
+
+    public void setDataCancelamento(LocalDateTime dataCancelamento) {
+        this.dataCancelamento = dataCancelamento;
     }
 }

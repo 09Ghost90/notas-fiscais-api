@@ -2,10 +2,7 @@ package br.com.sistema.notas.service;
 
 import br.com.sistema.notas.dto.ItemNotaFiscalDTO;
 import br.com.sistema.notas.dto.NotaFiscalDTO;
-import br.com.sistema.notas.model.Cliente;
-import br.com.sistema.notas.model.ItemNotaFiscal;
-import br.com.sistema.notas.model.NotaFiscal;
-import br.com.sistema.notas.model.Produto;
+import br.com.sistema.notas.model.*;
 import br.com.sistema.notas.repository.ClienteRepository;
 import br.com.sistema.notas.repository.NotaFiscalRepository;
 import br.com.sistema.notas.repository.ProdutoRepository;
@@ -13,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -35,6 +33,26 @@ public class NotaFiscalService {
     // Listar Notas
     public List<NotaFiscal> listarNotasFiscais() {
         return notaFiscalRepository.findAll(); // findall é extends JpaRepository
+    }
+
+    @Transactional
+    public NotaFiscal cancelar(Long numero) {
+        Optional<NotaFiscal> notaFiscalOptional = notaFiscalRepository.findByNumero(numero);
+
+        if (notaFiscalOptional.isEmpty()) {
+            throw new IllegalArgumentException("Nota fiscal não encontrada");
+        }
+
+        NotaFiscal nota = notaFiscalOptional.get();
+
+        if (nota.getStatus() == StatusNota.CANCELADA) {
+            throw new IllegalArgumentException("Nota fiscal já está cancelada");
+        }
+
+        nota.setStatus(StatusNota.CANCELADA);
+        nota.setDataCancelamento(LocalDateTime.now());
+
+        return notaFiscalRepository.save(nota);
     }
 
     // Passo a passo
@@ -73,8 +91,8 @@ public class NotaFiscalService {
         notaFiscal.setCliente(cliente);
 
         // Busca o produto, calcual, númera e ligar à nota
-        BigDecimal total = BigDecimal.ZERO;
-        int sequencia = 1;
+        BigDecimal total = BigDecimal.ZERO;     // total = 0
+        int sequencia = 1;                      // primeiro item será o 1
         for (ItemNotaFiscalDTO itemDto : dto.itens()) {
 
             // busca o produto do item
