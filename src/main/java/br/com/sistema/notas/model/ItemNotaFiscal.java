@@ -36,7 +36,8 @@ public class ItemNotaFiscal {
     private Integer quantidade;
 
     @Column(nullable = false, precision = 10, scale = 2)
-    private BigDecimal valorUnitario;
+    private BigDecimal valorUnitario;                // Permite armazenar o valor do produto quando registrado.
+                                                     // Produto mudou valor, nota permanece com o mesmo valor (antigo). 
 
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal valorTotal;
